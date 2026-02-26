@@ -2,3 +2,10 @@
 - To get marks for this section you will need to explain to your tutor:
 1) The edge case you identified
 2) How you have accounted for this in your implementation
+
+
+### Edge Case:
+Invalid student marks.
+
+### How:
+Validation check in`POST /students` route.
