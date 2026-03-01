@@ -39,14 +39,14 @@ def create_student():
     # Edge Case: Mark validation
     if mark is not None:
         try:
-            mark_val = int(mark)
-            if mark_val < 0 or mark_val > 100:
-                return jsonify({"error": "Mark must be between 0 and 100"}), 400
-        except ValueError:
-            return jsonify({"error": "Mark must be a number"}), 400
+            mark = int(mark)
+            if mark < 0 or mark > 100:
+                return jsonify({"error": "Mark must be between 0 and 100"}), 404
+        except (TypeError, ValueError):
+            return jsonify({"error": "Mark must be a number"}), 404
 
-        new_student = db.insert_student(name, course, mark)
-        return jsonify(new_student), 200
+    new_student = db.insert_student(name, course, mark)
+    return jsonify(new_student), 200
 
 
 @app.route("/students/<int:student_id>", methods=["PUT"])
@@ -98,18 +98,18 @@ def get_stats():
             "max": 0
         }), 200
 
-    marks = [s["mark"] for s in students if s["mark"] is not None]
+    marks = [s["mark"] for s in students if isinstance(s.get("mark"), int)]
     
     if not marks:
         return jsonify({
-            "count": len(students),
+            "count": 0,
             "average": 0,
             "min": 0,
             "max": 0
         }), 200
 
-    count = len(students)
-    average = sum(marks) / len(marks)
+    count = len(marks)
+    average = round(sum(marks) / count, 2)
     min_mark = min(marks)
     max_mark = max(marks)
 
